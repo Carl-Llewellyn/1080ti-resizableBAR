@@ -124,7 +124,6 @@ rebind() {
 
 # --- unbind, set the decode size --------------------------------------------------------------------------------------
 for f in $AUD $DEV; do [ -L $S/$f/driver ] && echo $f > $S/$f/driver/unbind; done
-sleep 1
 echo on > $S/$DEV/power/control 2>/dev/null       # keep it in D0 (BAR0 reads 0xffffffff in D3hot)
 setpci -s $DEV COMMAND=0002:0002                   # memory decode on
 boot0=$(mmio $S/$DEV/resource0 0x0)
@@ -139,13 +138,11 @@ say "register 0x1708: $reg -> $got"
 # --- re-enumerate: the kernel sizes a fresh bridge window and places it (above 4 GiB for a large BAR) -----------------
 reenumerate() {
   for f in $AUD $DEV; do [ -e $S/$f ] && echo 1 > $S/$f/remove; done
-  sleep 1
   setpci -s $BRIDGE PREF_MEMORY_BASE.w=fff0 PREF_MEMORY_LIMIT.w=0000 PREF_BASE_UPPER32.l=0 PREF_LIMIT_UPPER32.l=0
   echo 1 > $S/$BRIDGE/remove
-  sleep 1
   echo 0 > /sys/bus/pci/drivers_autoprobe          # no driver may grab the GPU before it is checked
   echo 1 > /sys/bus/pci/rescan
-  sleep 3
+  udevadm settle -t 10 2>/dev/null || sleep 2
   echo 1 > /sys/bus/pci/drivers_autoprobe
   [ -L $S/$BRIDGE/driver ] || echo $BRIDGE > /sys/bus/pci/drivers/pcieport/bind 2>/dev/null
   [ -e $S/$DEV ] || die "the GPU did not come back after the rescan (a reboot restores it)"
@@ -178,5 +175,5 @@ done
 say "BAR1 decode checked: no errors"
 
 rebind
-sleep 2
+udevadm settle -t 10 2>/dev/null || sleep 2
 say "done"; status

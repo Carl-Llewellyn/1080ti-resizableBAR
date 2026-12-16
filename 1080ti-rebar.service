@@ -1,0 +1,19 @@
+# Large BAR1 for the GTX 1080 Ti at every boot (see README.md).
+# Install: copy 1080ti-rebar.sh to /usr/local/bin/, this file to /etc/systemd/system/,
+#          then: systemctl daemon-reload && systemctl enable 1080ti-rebar.service
+# It must run before anything opens the card. If your setup loads the nvidia driver late through a service of
+# its own, order this unit before that service too (a drop-in with Before=<that service>).
+[Unit]
+Description=Large BAR1 for the GTX 1080 Ti
+After=systemd-modules-load.service systemd-udevd.service local-fs.target
+Before=display-manager.service nvidia-persistenced.service
+ConditionPathExists=/usr/local/bin/1080ti-rebar.sh
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/1080ti-rebar.sh --size 16G
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

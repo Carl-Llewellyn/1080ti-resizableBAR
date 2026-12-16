@@ -53,25 +53,47 @@ vulkaninfo | grep -B2 -A4 'propertyFlags = 0x0007' # DEVICE_LOCAL | HOST_VISIBLE
 
 ### At boot
 
-The setting is lost on reboot. To apply it at every boot, run the script once before anything opens the card, for
-example with a oneshot systemd unit (adjust the path; this unit is an example and has not been tested):
+The setting is lost on reboot. `1080ti-rebar.service` applies it at every boot, before the display manager and
+`nvidia-persistenced` start:
 
-```ini
-# /etc/systemd/system/1080ti-rebar.service
-[Unit]
-Description=Large BAR1 for the GTX 1080 Ti
-After=systemd-modules-load.service
-Before=display-manager.service nvidia-persistenced.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/1080ti-rebar.sh --size 16G
-
-[Install]
-WantedBy=multi-user.target
+```sh
+sudo install -m 755 1080ti-rebar.sh /usr/local/bin/
+sudo install -m 644 1080ti-rebar.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable 1080ti-rebar.service
 ```
 
-`sudo systemctl enable 1080ti-rebar.service`
+If the nvidia driver is already bound at that point, the script unbinds it, applies the size and binds it again. If
+your setup loads the nvidia driver later through a service of its own, order the unit before that service too, so it
+runs while the card has no driver:
+
+```ini
+# /etc/systemd/system/1080ti-rebar.service.d/order.conf
+[Unit]
+Before=my-nvidia-load.service
+```
+
+Check it after a boot: `journalctl -u 1080ti-rebar.service -b` and `nvidia-smi -q -d MEMORY | grep -A1 BAR1`.
+
+### Programs that hold the card
+
+The card can't be unbound while a program has it open, and the script refuses to run then. Desktop programs often
+open an NVIDIA card they never draw on, because their EGL or Vulkan loader starts every driver it finds (seen here
+with a Qt polkit agent and GNOME Calendar). `sudo fuser -v /dev/nvidia*` lists them. To keep one program off the
+NVIDIA card, start it with only the other GPU's drivers visible, for example:
+
+```sh
+__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
+VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json  some-program
+```
+
+(in a systemd user service: `Environment=` lines in a drop-in; for a D-Bus activated program: a copy of its
+`.service` file in `~/.local/share/dbus-1/services/` with the variables added to `Exec=`).
+
+### Passing the card to a VM
+
+Not tested. A VFIO passthrough resets the card, which sets `0x1708` back to 256 MiB while the host still has the
+large window assigned. Run `--restore` before handing the card to a VM.
 
 ## Other cards
 
