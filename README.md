@@ -47,7 +47,30 @@ sudo ./1080ti-rebar.sh --status
 Check the result:
 
 ```sh
-nvidia-smi -q -d MEMORY | grep -A1 BAR1            # Total : 16384 MiB
+❯ nvidia-smi -q -d MEMORY
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Thu Dec 17 09:57:29 2026
+Driver Version                                         : 580.196.07
+CUDA Version                                           : 13.0
+
+Attached GPUs                                          : 1
+GPU 00000000:01:00.0
+    FB Memory Usage
+        Total                                          : 11264 MiB
+        Reserved                                       : 99 MiB
+        Used                                           : 3 MiB
+        Free                                           : 11164 MiB 
+    BAR1 Memory Usage
+        Total                                          : 16384 MiB #16G BAR (for 11gb cards) - this will say 256 when ReBAR isn't on
+        Used                                           : 5 MiB
+        Free                                           : 16379 MiB 
+    Conf Compute Protected Memory Usage
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+
 vulkaninfo | grep -B2 -A4 'propertyFlags = 0x0007' # DEVICE_LOCAL | HOST_VISIBLE in the large VRAM heap
 ```
 
