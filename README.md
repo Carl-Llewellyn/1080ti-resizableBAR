@@ -1,11 +1,11 @@
 # 1080ti-resizableBAR
 
-Gives a GeForce GTX 1080 Ti a large BAR1 (up to 32 GiB, default 16 GiB) on Linux, with the stock NVIDIA driver,
-without flashing the card and without a reboot. With 16 GiB the CPU can map all 11 GB of VRAM, the same effect as
+This enables a large BAR1 large BAR1 (up to 32 GiB, default 16 GiB) for a GeForce GTX 1080 Ti on Linux, with the **stock** NVIDIA driver,
+**without** flashing the card and **without** a reboot. With 16 GiB the CPU can map all 11 GB of VRAM, the same effect as
 Resizable BAR on newer cards: Vulkan exposes the whole VRAM heap as `DEVICE_LOCAL | HOST_VISIBLE`.
 
 **Linux only. Not tested on Windows.** Tested on an EVGA GTX 1080 Ti, NVIDIA driver 580.196.07, Linux 7.3,
-Intel X99. Use at your own risk.
+Intel X99. Use at your own risk. 
 
 ## How it works
 
@@ -28,7 +28,7 @@ large BAR, but it still decodes only 256 MiB, so the driver faults. `0x1708` is 
 
 ## Requirements
 
-- **Above 4G Decoding** enabled in the firmware (UEFI) setup, so there is 64-bit address space for the window.
+- **Above 4G Decoding** (or whatever your BIOS calls reszable BAR/large BAR, etc.) enabled in BIOS/UEFI, so there is 64-bit address space for the window.
 - The 1080 Ti must not be driving a display: nothing may have it open while the script runs. The script lists
   anything that does (`fuser` on `/dev/nvidia*` and the card's DRM nodes), and you close those first.
 - The bridge above the card supports a 64-bit prefetchable window, and nothing else sits behind it. The script checks
@@ -100,7 +100,7 @@ Check it after a boot: `journalctl -u 1080ti-rebar.service -b` and `nvidia-smi -
 
 ### Programs that hold the card
 
-The card can't be unbound while a program has it open, and the script refuses to run then. Desktop programs often
+Currently the card can't be unbound while a program has it open, and the script refuses to run then. Desktop programs often
 open an NVIDIA card they never draw on, because their EGL or Vulkan loader starts every driver it finds (seen here
 with a Qt polkit agent and GNOME Calendar). `sudo fuser -v /dev/nvidia*` lists them. To keep one program off the
 NVIDIA card, start it with only the other GPU's drivers visible, for example:
@@ -116,11 +116,11 @@ VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json  some-program
 ### Passing the card to a VM
 
 Not tested. A VFIO passthrough resets the card, which sets `0x1708` back to 256 MiB while the host still has the
-large window assigned. Run `--restore` before handing the card to a VM.
+large window assigned. I assume you'd have to get the KVM itself to set the register.
 
 ## Other cards
 
-Only the GTX 1080 Ti (`10de:1b06`) is accepted. Other Pascal GPUs may use the same register, but this is untested:
+Only the GTX 1080 Ti (`10de:1b06`) is accepted. **Other Pascal GPUs may use the same register**, but this is untested:
 `--force` lets the script try one, and the decode check falls back to 256 MiB if the card does not follow.
 
 ## Windows
