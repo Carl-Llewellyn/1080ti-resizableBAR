@@ -39,7 +39,7 @@ large BAR, but it still decodes only 256 MiB, so the driver faults. `0x1708` is 
 
 ```sh
 sudo ./1080ti-rebar.sh              # 16 GiB
-sudo ./1080ti-rebar.sh --size 4G    # 256M 512M 1G 2G 4G 8G 16G 32G
+sudo ./1080ti-rebar.sh --size 4G    # 256M 512M 1G 2G 4G 8G 16G 32G - use 16G for the full VRAM range on an 11GB card
 sudo ./1080ti-rebar.sh --restore    # back to 256 MiB
 sudo ./1080ti-rebar.sh --status
 ```
