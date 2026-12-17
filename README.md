@@ -100,9 +100,7 @@ Check it after a boot: `journalctl -u 1080ti-rebar.service -b` and `nvidia-smi -
 
 ### Programs that hold the card
 
-Currently the card can't be unbound while a program has it open, and the script refuses to run then. Desktop programs often
-open an NVIDIA card they never draw on, because their EGL or Vulkan loader starts every driver it finds (seen here
-with a Qt polkit agent and GNOME Calendar). `sudo fuser -v /dev/nvidia*` lists them. To keep one program off the
+Currently the card can't be unbound while a program has it open, and the script refuses to run then. Desktop programs often open an NVIDIA card they never draw on, because their EGL or Vulkan loader starts every driver it finds. `sudo fuser -v /dev/nvidia*` lists them. To keep one program off the
 NVIDIA card, start it with only the other GPU's drivers visible, for example:
 
 ```sh
