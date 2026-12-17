@@ -125,6 +125,8 @@ Only the GTX 1080 Ti (`10de:1b06`) is accepted. Other Pascal GPUs may use the sa
 
 ## Windows
 
-I haven't tested. However, if Windows display driver can handle a driver reset (I would guess it does when updating), then I see no reason why it wouldn't work. It would _very likely_ work if it wasn't running a display, like in my setup. 
+I haven't tested. However, if Windows display driver can handle a driver reset (I would guess it does when updating), then I see no reason why it wouldn't work. It would _very likely_ work if it wasn't running a display, like in my setup.
+
+The Linux driver just accepts the new BAR size. I have no idea if the Windows driver would. It could result in a crash.
 
 Just note this sh would need to be changed to work for Windows.
